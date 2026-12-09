@@ -6,7 +6,7 @@
 # Node major). Resolve one deliberately with:
 #
 #   docker buildx imagetools inspect node:24-alpine
-FROM node:24-alpine@sha256:c20202e30389495313c0525dea9595a486ff2b09dda6bdf40bf95706e2498a54 AS build
+FROM node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4 AS build
 WORKDIR /app
 # Exactly INPUTS in server/buildid.mjs (test/deploy-contract.test.mjs checks):
 # the build id is stamped below from what is copied here, so a file the build
@@ -23,7 +23,7 @@ COPY scripts/build-server.mjs ./scripts/
 # from the sources here because the runtime image carries none to hash.
 RUN npm run build:client && npm run build:server && node server/buildid.mjs > dist-server/BUILD_ID
 
-FROM node:24-alpine@sha256:c20202e30389495313c0525dea9595a486ff2b09dda6bdf40bf95706e2498a54
+FROM node:24-alpine@sha256:0b019592717d952c939500c73f855a8441f7b6d0b9ad4b4cdcaf086c7de477c4
 WORKDIR /app
 # su-exec drops from root to node in docker-entrypoint.sh, after it has handed
 # the /data volume (possibly first written by an older, root container) to node.
