@@ -224,20 +224,30 @@ export class Auth {
 
 // A fixed window per key. In memory on purpose: one process, and a restart
 // forgetting the counts is harmless next to scrypt's own cost per attempt.
+// The number of keys is capped: past it, expired windows go first and then
+// the oldest, so a flood of distinct keys (addresses, made-up handles) costs
+// a bounded amount of memory rather than all of it.
 export class RateLimiter {
   private readonly windows = new Map<string, { count: number; resetAt: number }>();
 
   constructor(
     private readonly limit: number,
     private readonly windowMs: number,
+    private readonly maxKeys = 10_000,
   ) {}
+
+  get size(): number {
+    return this.windows.size;
+  }
 
   hit(key: string): void {
     const now = Date.now();
     const window = this.windows.get(key);
     if (window === undefined || window.resetAt <= now) {
+      // Re-inserted, so the map's order stays oldest window first.
+      this.windows.delete(key);
       this.windows.set(key, { count: 1, resetAt: now + this.windowMs });
-      if (this.windows.size > 10_000) this.sweep(now);
+      if (this.windows.size > this.maxKeys) this.sweep(now);
       return;
     }
     window.count += 1;
@@ -248,5 +258,9 @@ export class RateLimiter {
 
   private sweep(now: number): void {
     for (const [key, window] of this.windows) if (window.resetAt <= now) this.windows.delete(key);
+    for (const key of this.windows.keys()) {
+      if (this.windows.size <= this.maxKeys) break;
+      this.windows.delete(key);
+    }
   }
 }
