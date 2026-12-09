@@ -50,7 +50,11 @@ export class Router {
       const params: Record<string, string> = {};
       const ok = route.parts.every((part, index) => {
         if (part.startsWith(":")) {
-          params[part.slice(1)] = decodeURIComponent(segments[index]);
+          try {
+            params[part.slice(1)] = decodeURIComponent(segments[index]);
+          } catch {
+            throw new HttpError(400, "Malformed path.");
+          }
           return true;
         }
         return part === segments[index];
@@ -141,9 +145,16 @@ export function isSecureRequest(req: IncomingMessage, trustProxy: boolean): bool
   return (req.socket as { encrypted?: boolean }).encrypted === true;
 }
 
+// The address the rate limits count against, so it must be one a client
+// cannot choose. CapRover's nginx sets X-Real-IP to the peer it saw, and
+// *appends* that peer to X-Forwarded-For — every entry before the last is
+// whatever the client sent. Taking the first entry let a fresh made-up
+// address per request walk past every per-address limit.
 export function clientAddress(req: IncomingMessage, trustProxy: boolean): string {
   if (trustProxy) {
-    const forwarded = String(req.headers["x-forwarded-for"] ?? "").split(",")[0].trim();
+    const real = String(req.headers["x-real-ip"] ?? "").trim();
+    if (real !== "") return real;
+    const forwarded = String(req.headers["x-forwarded-for"] ?? "").split(",").at(-1)?.trim() ?? "";
     if (forwarded !== "") return forwarded;
   }
   return req.socket.remoteAddress ?? "unknown";

@@ -461,8 +461,28 @@ export function createApp(config: AppConfig): App {
 
   // ---------- dispatch ----------
 
+  // Nothing thrown here may escape: an exception out of a request listener
+  // is uncaught and ends the process — every open stream with it.
   const handle = (req: IncomingMessage, res: ServerResponse): void => {
-    const url = new URL(req.url ?? "/", "http://localhost");
+    try {
+      dispatch(req, res);
+    } catch (error) {
+      if (error instanceof HttpError) {
+        sendError(req, res, error.status, error.message, error.code);
+        return;
+      }
+      console.error(`${req.method} ${req.url} failed:`, error);
+      sendError(req, res, 500, "Something went wrong on the server.");
+    }
+  };
+
+  const dispatch = (req: IncomingMessage, res: ServerResponse): void => {
+    let url: URL;
+    try {
+      url = new URL(req.url ?? "/", "http://localhost");
+    } catch {
+      throw new HttpError(400, "Malformed request target.");
+    }
     const pathname = url.pathname;
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) res.setHeader(name, value);
     if (isSecureRequest(req, config.trustProxy)) res.setHeader("strict-transport-security", "max-age=31536000");

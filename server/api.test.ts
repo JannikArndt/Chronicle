@@ -1,3 +1,4 @@
+import { request } from "node:http";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { TestClient, change, clock, record, startTestServer } from "./testkit";
 import type { TestServer } from "./testkit";
@@ -574,5 +575,24 @@ describe("the static site and version", () => {
     const response = await fetch(`${server.url}/api/nope`);
     expect(response.status).toBe(404);
     expect(await response.json()).toEqual({ error: "No such endpoint." });
+  });
+
+  // Both used to throw inside the request listener, before any handler's
+  // catch — an uncaught exception that took the whole process down, for
+  // anyone, without signing in.
+  test("a malformed path or request target is a 400, and the server stays up", async () => {
+    const response = await fetch(`${server.url}/api/people/%E0%A4%A/request`);
+    expect(response.status).toBe(400);
+    const { port } = new URL(server.url);
+    const status = await new Promise<number | undefined>((resolve, reject) => {
+      request({ host: "127.0.0.1", port, path: "http://[nope" }, (res) => {
+        res.resume();
+        resolve(res.statusCode);
+      })
+        .on("error", reject)
+        .end();
+    });
+    expect(status).toBe(400);
+    expect((await fetch(`${server.url}/version`)).status).toBe(200);
   });
 });

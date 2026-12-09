@@ -55,6 +55,15 @@ one file. Keep it that way; the Docker image carries no `node_modules`.
   proxy access logs); session tokens live in an HttpOnly cookie.
 - **Every non-GET `/api` request needs `X-Chronicle: 1`** — the CSRF guard.
 - **Behind the proxy (`TRUST_PROXY=true`), sign-in refuses plain HTTP.**
+- **The address the rate limits count is `X-Real-IP`, else the last
+  `X-Forwarded-For` entry** (`clientAddress` in `http.ts`). CapRover's nginx
+  sets the first and appends to the second; every earlier `X-Forwarded-For`
+  entry is whatever the client sent, and taking the first one let a made-up
+  address per request walk past every per-address limit.
+- **Nothing may throw out of `handle()` in `app.ts`.** An exception from a
+  request listener is uncaught and ends the process, every open stream with
+  it; a malformed `%` in a path parameter once did exactly that, signed out.
+  Parsing and routing run inside its try; handlers inside their own catch.
 - **A passkey or a password — never neither.** An account may have no
   password (a passkey-only sign-up stores an empty hash, which no password
   matches), but removing its last passkey is refused while it has none.
