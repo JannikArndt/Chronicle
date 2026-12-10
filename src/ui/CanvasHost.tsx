@@ -21,7 +21,7 @@ import { computeEmphasis, computeEventEmphasis } from "../state/emphasis";
 
 interface CanvasHostProps {
   layout: Layout;
-  railContentRef: RefObject<HTMLDivElement>;
+  railContentRef: RefObject<HTMLDivElement | null>;
   engineRef: MutableRefObject<TimelineEngine | null>;
   // Pixels to leave empty above the axis — the mobile shell floats controls there.
   axisTop?: number;

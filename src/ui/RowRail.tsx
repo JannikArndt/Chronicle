@@ -136,7 +136,7 @@ interface RailDragController {
   cancelDrag: () => void;
 }
 
-function useRailDragController(railContentRef: RefObject<HTMLDivElement>): RailDragController {
+function useRailDragController(railContentRef: RefObject<HTMLDivElement | null>): RailDragController {
   // The drag itself lives in a ref: pointermove fires every frame and only the
   // indicator needs a re-render.
   const activeDragRef = useRef<ActiveDrag | null>(null);
@@ -380,7 +380,7 @@ function RailDragHandle({
 
 interface RowRailProps {
   layout: Layout;
-  railContentRef: RefObject<HTMLDivElement>;
+  railContentRef: RefObject<HTMLDivElement | null>;
   onStartOnboarding: () => void;
   engineRef: MutableRefObject<TimelineEngine | null>;
 }

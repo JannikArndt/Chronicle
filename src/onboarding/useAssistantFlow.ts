@@ -15,8 +15,8 @@ export interface AssistantFlow<TPhase> {
 }
 
 export function useAssistantFlow<TPhase>(initialPhase: TPhase): AssistantFlow<TPhase> {
-  const [state, dispatch] = useReducer<Reducer<FlowState<TPhase>, FlowAction<TPhase>>, TPhase>(
-    assistantFlowReducer,
+  const [state, dispatch] = useReducer(
+    assistantFlowReducer as Reducer<FlowState<TPhase>, FlowAction<TPhase>>,
     initialPhase,
     initialFlowState,
   );
