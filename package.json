@@ -24,13 +24,13 @@
   },
   "dependencies": {
     "@simplewebauthn/browser": "14.2.0",
-    "@simplewebauthn/server": "14.2.0",
+    "@simplewebauthn/server": "14.2.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "ajv": "^8.17.1",
@@ -38,7 +38,7 @@
     "fake-indexeddb": "^6.2.8",
     "playwright-core": "^1.65.2",
     "typescript": "^7.0.2",
-    "vite": "^8.4.2",
+    "vite": "^8.4.4",
     "vitest": "^5.1.2"
   }
 }
